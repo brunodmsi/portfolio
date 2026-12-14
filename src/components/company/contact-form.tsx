@@ -15,8 +15,8 @@ const copy = {
     submit: "Send message",
     sending: "Sending…",
     sent: "Message sent. I will reply by email.",
-    invalid: "Check the fields: name, a valid email and a message are required.",
-    unavailable: "The form is not connected yet. Write to bruno@demasi.dev instead.",
+    invalid: "Enter your name, a valid email and a message.",
+    unavailable: "Form unavailable. Email bruno@demasi.dev.",
     error: "The message could not be sent. Try again or write to bruno@demasi.dev.",
   },
   pt: {
@@ -28,8 +28,8 @@ const copy = {
     submit: "Enviar mensagem",
     sending: "Enviando…",
     sent: "Mensagem enviada. Respondo por e-mail.",
-    invalid: "Confira os campos: nome, um e-mail válido e a mensagem são obrigatórios.",
-    unavailable: "O formulário ainda não está conectado. Escreva para bruno@demasi.dev.",
+    invalid: "Preencha o nome, um e-mail válido e a mensagem.",
+    unavailable: "Formulário indisponível. Escreva para bruno@demasi.dev.",
     error: "Não foi possível enviar. Tente de novo ou escreva para bruno@demasi.dev.",
   },
 } as const;
@@ -65,7 +65,7 @@ export function ContactForm({ lang }: { lang: Lang }) {
   const sending = status === "sending";
 
   return (
-    <form className="contact-form" onSubmit={onSubmit} noValidate>
+    <form className="contact-form" onSubmit={onSubmit}>
       <div className="contact-row">
         <label className="contact-field">
           <span>{t.name}</span>
