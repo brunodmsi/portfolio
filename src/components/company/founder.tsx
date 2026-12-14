@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useLanguage } from "./language";
 import "./home.css";
 
-type Lang = "en" | "pt";
 
 type Role = { title: string; period: string };
-type Entry = { org: string; roles: Role[] };
+type Entry = { id?: string; org: string; roles: Role[]; note?: string };
 
 const copy = {
   en: {
@@ -20,9 +19,10 @@ const copy = {
     present: "present",
     switchLabel: "Português",
     trajectory: [
-      { org: "Karma", roles: [{ title: "Software Engineer", period: "Sep 2025 – present" }] },
-      { org: "CI&T", roles: [{ title: "Full Stack Engineer", period: "Mar 2024 – Aug 2025" }] },
+      { org: "Karma", note: "At Karma, I helped build the public API and search for RFP Hub.", roles: [{ title: "Software Engineer", period: "Sep 2025 – present" }] },
+      { id: "ciandt", org: "CI&T", roles: [{ title: "Full Stack Engineer", period: "Mar 2024 – Aug 2025" }] },
       {
+        id: "terras",
         org: "Terras App Solutions",
         roles: [
           { title: "Senior Software Engineer", period: "Dec 2024 – Sep 2025" },
@@ -47,9 +47,10 @@ const copy = {
     present: "atual",
     switchLabel: "English",
     trajectory: [
-      { org: "Karma", roles: [{ title: "Software Engineer", period: "set 2025 – atual" }] },
-      { org: "CI&T", roles: [{ title: "Full Stack Engineer", period: "mar 2024 – ago 2025" }] },
+      { org: "Karma", note: "Na Karma, participei do desenvolvimento da API pública e da busca do RFP Hub.", roles: [{ title: "Software Engineer", period: "set 2025 – atual" }] },
+      { id: "ciandt", org: "CI&T", roles: [{ title: "Full Stack Engineer", period: "mar 2024 – ago 2025" }] },
       {
+        id: "terras",
         org: "Terras App Solutions",
         roles: [
           { title: "Senior Software Engineer", period: "dez 2024 – set 2025" },
@@ -70,7 +71,7 @@ function EntryList({ entries }: { entries: readonly Entry[] }) {
   return (
     <ul className="founder-trajectory">
       {entries.map((entry) => (
-        <li key={entry.org}>
+        <li id={entry.id} key={entry.org}>
           <p className="founder-org">{entry.org}</p>
           <ul className="founder-roles">
             {entry.roles.map((role) => (
@@ -80,6 +81,7 @@ function EntryList({ entries }: { entries: readonly Entry[] }) {
               </li>
             ))}
           </ul>
+          {entry.note && <p className="founder-note">{entry.note}</p>}
         </li>
       ))}
     </ul>
@@ -87,7 +89,7 @@ function EntryList({ entries }: { entries: readonly Entry[] }) {
 }
 
 export function FounderPage() {
-  const [lang, setLang] = useState<Lang>("en");
+  const { lang, setLang } = useLanguage();
   const t = copy[lang];
 
   return (

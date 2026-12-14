@@ -1,128 +1,184 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import {
+  ArrowUp, ArrowUpRight, Blocks,
+  Cable, ChevronDown, Globe2, Menu, Minus, Plus, Workflow, X,
+} from "lucide-react";
+import { company } from "@/lib/portfolio";
 import { ContactForm } from "./contact-form";
+import { OrlaHero } from "./orla";
+import { useLanguage } from "./language";
+import { copy, type Language } from "./copy";
 import "./home.css";
+import "./studio.css";
+import "./orla.css";
 
-type Lang = "en" | "pt";
+const anchors = ["#services", "#method", "#about"];
+const serviceIcons = [Blocks, Cable, Workflow];
 
-const copy = {
-  en: {
-    lang: "PT",
-    title: "Tools for problems that deserve their own software.",
-    body: "Some work does not fit a ready-made product. DE MASI exists to design and build those tools and, when a problem repeats often enough, to create products of its own.",
-    principlesLabel: "Principles",
-    principles: [
-      "Custom when the problem belongs to a client.",
-      "Its own when the problem belongs to many.",
-      "No product exists only to look good in a portfolio.",
-    ],
-    founder: "Founder",
-    contact: "Contact",
-    howLabel: "How we work",
-    how: [
-      "We start from the problem, with the people who live it, before choosing a tool.",
-      "We design and build end to end, and stay involved from the first draft to delivery.",
-      "We keep what we build understandable, so the team that uses it can keep it going.",
-    ],
-    contactLabel: "Contact",
-    contactTitle: "Tell us what needs to exist.",
-    contactBody: "Describe the problem in your own words. A short message is enough to start.",
-    registryLabel: "Registry",
-    registry:
-      "DE MASI SOFTWARE SOLUTIONS AND SERVICES LTDA · trading name DE MASI DEVELOPMENT · Belém, Pará, Brazil · active since March 27, 2023",
-    switchLabel: "Português",
-  },
-  pt: {
-    lang: "EN",
-    title: "Ferramentas para problemas que merecem software próprio.",
-    body: "Algumas tarefas não cabem num produto pronto. A DE MASI existe para desenhar e construir essas ferramentas e, quando um problema se repete o bastante, para criar produtos próprios.",
-    principlesLabel: "Princípios",
-    principles: [
-      "Sob medida quando o problema é de um cliente.",
-      "Próprio quando o problema é de muitos.",
-      "Nenhum produto existe só para aparecer num portfólio.",
-    ],
-    founder: "Fundador",
-    contact: "Contato",
-    howLabel: "Como trabalhamos",
-    how: [
-      "Partimos do problema, com quem vive o problema, antes de escolher uma ferramenta.",
-      "Desenhamos e construímos ponta a ponta, e acompanhamos desde o primeiro rascunho até a entrega.",
-      "Deixamos o que construímos compreensível, para que quem usa consiga mantê-lo.",
-    ],
-    contactLabel: "Contato",
-    contactTitle: "Conte o que precisa existir.",
-    contactBody: "Descreva o problema com as suas palavras. Uma mensagem curta basta para começar.",
-    registryLabel: "Registro",
-    registry:
-      "DE MASI SOFTWARE SOLUTIONS AND SERVICES LTDA · nome fantasia DE MASI DEVELOPMENT · Belém (PA) · ativa desde 27/03/2023",
-    switchLabel: "English",
-  },
-} as const;
+function Mark() {
+  return (
+    <a className="company-mark" href="#top" aria-label="De Masi Software">
+      DE MASI<span className="company-dot" aria-hidden="true" /> SOFTWARE
+    </a>
+  );
+}
+
+function Header() {
+  const { lang, setLang } = useLanguage();
+  const [menu, setMenu] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const t = copy[lang];
+  return (
+    <header className="studio-head wrap" data-menu={menu}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setMenu(false);
+      }}
+      onKeyDown={(e) => {
+        if (menu && e.key === "Escape") {
+          setMenu(false);
+          toggle.current?.focus();
+        }
+      }}
+    >
+      <Mark />
+      <div className="studio-actions">
+        <label className="locale">
+          <Globe2 size={17} strokeWidth={1.65} />
+          {lang.toUpperCase()}
+          <ChevronDown size={13} />
+          <select aria-label={t.language} value={lang}
+            onChange={(event) => setLang(event.target.value as Language)}>
+            <option value="pt">Português</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <a className="action contact-link" href="#contact">{t.talk}<ArrowUpRight /></a>
+        <button className="menu-toggle" ref={toggle} type="button" aria-controls="company-menu"
+          aria-expanded={menu} aria-label={menu ? t.close : t.menu} onClick={() => setMenu(!menu)}>
+          {menu ? <X /> : <Menu />}
+        </button>
+      </div>
+      <nav id="company-menu" aria-label={t.menu} onClick={() => setMenu(false)}>
+        {t.nav.map((title, index) => <a key={title} href={anchors[index]}>{title}</a>)}
+        <a className="mobile-contact" href="#contact">{t.talk}<ArrowUpRight /></a>
+      </nav>
+    </header>
+  );
+}
+
+function Services() {
+  const [active, select] = useState(0);
+  const { lang } = useLanguage();
+  const t = copy[lang];
+  return (
+    <section className="services wrap section-pad" id="services">
+      <div>
+        <h2>{t.services}<span className="stop">.</span></h2>
+        <a href="#contact" className="simple-link">{t.start} <ArrowUpRight /></a>
+      </div>
+      <div>
+        {t.offers.map((offer, index) => {
+          const Icon = serviceIcons[index];
+          const open = active === index;
+          return (
+            <article className="service" key={index}>
+              <h3>
+                <button type="button" aria-expanded={open} aria-controls={`offer-${index}`}
+                  onClick={() => select(open ? -1 : index)}>
+                  <Icon strokeWidth={1.5} />{offer.title}
+                  {open ? <Minus /> : <Plus />}
+                </button>
+              </h3>
+              <div id={`offer-${index}`} hidden={!open}>
+                <p>{offer.body}</p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function Method() {
+  const { lang } = useLanguage();
+  const t = copy[lang];
+  return (
+    <section id="method" className="method section-pad">
+      <div className="wrap">
+        <h2>{t.nav[1]}<span className="stop">.</span></h2>
+        <ol>
+          {t.process.map(([title, text], index) => (
+            <li key={title}>
+              <span aria-hidden="true">0{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function CompanyDetails() {
+  const { lang } = useLanguage();
+  const t = copy[lang];
+  return (
+    <>
+      <section className="about wrap section-pad" id="about">
+        <div>
+          <h2>{t.about}<span className="stop">.</span></h2>
+          <Link href="/founder" className="portrait">
+            <Image src="/founder/bruno-400.jpg" width={86} height={86} alt="Bruno De Masi" />
+            <span>{t.founder} <ArrowUpRight /></span>
+          </Link>
+        </div>
+        <div>
+          <p>{t.biography}</p>
+          <p>{t.career}</p>
+        </div>
+      </section>
+      <section className="inquiry" id="contact">
+        <div className="wrap section-pad">
+          <div>
+            <h2>{t.formTitle}</h2>
+            <p>{t.formBody}</p>
+            <a href="mailto:bruno@demasi.dev" className="simple-link">bruno@demasi.dev<ArrowUpRight /></a>
+          </div>
+          <ContactForm lang={lang} />
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Footer() {
+  const { lang } = useLanguage();
+  const t = copy[lang];
+  return (
+    <footer className="studio-foot wrap">
+      <div><Mark /><a href="#top" className="to-top" aria-label={t.top}><ArrowUp size={20} /></a></div>
+      <p>{company.name}<br />{company.registry} · {t.place}</p>
+    </footer>
+  );
+}
 
 export function CompanyHome() {
-  const [lang, setLang] = useState<Lang>("en");
-  const t = copy[lang];
-
   return (
-    <main className="company-home" lang={lang === "en" ? "en" : "pt-BR"}>
-      <header className="company-top">
-        <a className="company-mark" href="#top" aria-label="DE MASI SOFTWARE">
-          DE MASI<span className="company-dot" aria-hidden="true" /> SOFTWARE
-        </a>
-        <button
-          type="button"
-          className="company-lang"
-          onClick={() => setLang(lang === "en" ? "pt" : "en")}
-          aria-label={t.switchLabel}
-        >
-          {t.lang}
-        </button>
-      </header>
-
-      <section id="top" className="company-intro">
-        <h1 className="company-title">{t.title}</h1>
-        <p className="company-body">{t.body}</p>
-      </section>
-
-      <section className="company-principles" aria-label={t.principlesLabel}>
-        <p className="company-label">{t.principlesLabel}</p>
-        <ol>
-          {t.principles.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="company-how" aria-label={t.howLabel}>
-        <p className="company-label">{t.howLabel}</p>
-        <ol>
-          {t.how.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ol>
-      </section>
-
-      <section id="contact" className="company-contact" aria-labelledby="contact-title">
-        <div className="company-contact-intro">
-          <p className="company-label">{t.contactLabel}</p>
-          <h2 id="contact-title" className="company-contact-title">{t.contactTitle}</h2>
-          <p className="company-body">{t.contactBody}</p>
-        </div>
-        <ContactForm lang={lang} />
-      </section>
-
-      <footer className="company-footer">
-        <nav aria-label="Links">
-          <a href="/founder">{t.founder}</a>
-          <a href="#contact">{t.contact}</a>
-          <a href="mailto:bruno@demasi.dev">bruno@demasi.dev</a>
-        </nav>
-        <p className="company-registry">
-          <span className="company-label">{t.registryLabel}</span> {t.registry}
-        </p>
-      </footer>
-    </main>
+    <div id="top" className="studio orla">
+      <Header />
+      <main>
+        <OrlaHero />
+        <Services />
+        <Method />
+        <CompanyDetails />
+      </main>
+      <Footer />
+    </div>
   );
 }

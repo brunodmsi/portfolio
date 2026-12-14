@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { CompanyLanguage } from "@/components/company/language";
 import "./globals.css";
 
 const archivo = localFont({
@@ -16,26 +17,22 @@ const geistMono = localFont({
   weight: "100 900",
 });
 
+const title = "De Masi Software — Desenvolvimento de software sob medida";
+const description = "Produtos digitais, integrações e automação de processos. Conheça a De Masi Software, de Belém, Pará, e a trajetória profissional de seu fundador.";
+
 export const metadata: Metadata = {
-  title: "Bruno De Masi — Senior Software Engineer",
-  description:
-    "Senior software engineer from Belém, Brazil. MSc in Software Architecture, building with TypeScript, Rust, Web3, and cloud-native infrastructure.",
-  metadataBase: new URL("https://demasi.dev"),
+  title,
+  description,
+  metadataBase: new URL("https://www.demasi.dev"),
   openGraph: {
-    title: "Bruno De Masi — Senior Software Engineer",
-    description:
-      "Senior software engineer from Belém, Brazil. MSc in Software Architecture, building with TypeScript, Rust, Web3, and cloud-native infrastructure.",
-    url: "https://demasi.dev",
-    siteName: "Bruno De Masi",
-    locale: "en_US",
+    title,
+    description,
+    url: "/",
+    siteName: "De Masi Software",
+    locale: "pt_BR",
     type: "website",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Bruno De Masi — Senior Software Engineer",
-    description:
-      "Senior software engineer from Belém, Brazil. MSc in Software Architecture, building with TypeScript, Rust, Web3, and cloud-native infrastructure.",
-  },
+  twitter: { card: "summary", title, description },
   robots: {
     index: true,
     follow: true,
@@ -55,11 +52,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark">
+    <html lang="pt-BR" data-scroll-behavior="smooth">
       <body
         className={`${archivo.variable} ${geistMono.variable} font-sans antialiased`}
       >
-        {children}
+        <CompanyLanguage>{children}</CompanyLanguage>
       </body>
     </html>
   );
